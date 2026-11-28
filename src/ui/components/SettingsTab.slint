@@ -1,0 +1,31 @@
+
+export component SettingsTab inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected: false;
+    callback clicked();
+    height: 40px;
+    border-radius: 9px;
+    background: (tab-touch.has-hover || root.selected) ? #292929 : transparent;
+    HorizontalLayout {
+        padding-left: 12px;
+        spacing: 20px;
+        alignment: center;
+        Text {
+            text: root.label == "General" ? "☷" : (root.label == "Display" ? "▣" : (root.label == "Sampling" ? "▽" : (root.label == "Penalties" ? "⚠" : (root.label == "Agentic" ? "≋" : (root.label == "Developer" ? "‹›" : (root.label == "Tools" ? "⚒" : "▤"))))));
+            color: #aaaaaa;
+            font-size: 18px;
+            width: 20px;
+        }
+
+        Text {
+            text: root.label;
+            color: root.selected ? white : #9caec0;
+            font-size: 14px;
+            vertical-alignment: center;
+        }
+    }
+
+    tab-touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}

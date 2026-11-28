@@ -1,0 +1,204 @@
+import {
+    TextEdit,
+    ScrollView,
+    HorizontalBox,
+    VerticalBox,
+    ComboBox,
+} from "std-widgets.slint";
+import { SettingsTab } from "./SettingsTab.slint";
+import { SettingsGenericSection } from "./SettingsGenericSection.slint";
+
+export component SettingsPage inherits Rectangle {
+    in-out property <string> section: "General";
+    in-out property <string> theme-choice: "System";
+    in-out property <string> api-key: "";
+    in-out property <string> system-message: "";
+    callback save-clicked();
+    background: #0d0d0d;
+    HorizontalLayout {
+        padding-top: 30px;
+        padding-left: 34px;
+        padding-right: 34px;
+        spacing: 44px;
+        VerticalLayout {
+            width: 330px;
+            spacing: 24px;
+            Text {
+                text: "⚙  Settings";
+                color: #f5f5f5;
+                font-size: 25px;
+                font-weight: 700;
+            }
+
+            VerticalLayout {
+                spacing: 4px;
+                for tab in [
+                    "General",
+                    "Display",
+                    "Sampling",
+                    "Penalties",
+                    "Agentic",
+                    "Developer",
+                    "Tools",
+                    "Import/Export"
+                ]: SettingsTab {
+                    label: tab;
+                    selected: root.section == tab;
+                    clicked => { root.section = tab; }
+                }
+            }
+
+            Rectangle {
+                vertical-stretch: 1;
+                background: transparent;
+            }
+        }
+
+        Rectangle {
+            width: 1px;
+            background: transparent;
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            background: transparent;
+            VerticalLayout {
+                padding-top: 88px;
+                spacing: 18px;
+                if root.section == "General": VerticalLayout {
+                    spacing: 16px;
+                    Text {
+                        text: "☷  General";
+                        color: white;
+                        font-size: 19px;
+                        font-weight: 700;
+                    }
+
+                    Rectangle {
+                        height: 1px;
+                        background: #292929;
+                    }
+
+                    Text {
+                        text: "Theme";
+                        color: white;
+                        font-size: 15px;
+                        font-weight: 600;
+                    }
+
+                    Rectangle {
+                        height: 40px;
+                        border-radius: 9px;
+                        border-width: 1px;
+                        border-color: #5a5a5a;
+                        background: #252525;
+                        ComboBox {
+                            model: ["System", "Light", "Dark"];
+                            current-value <=> root.theme-choice;
+                        }
+                    }
+
+                    Text {
+                        text: "Choose the color theme for the interface. You can choose between System (follows your device settings), Light, or Dark.";
+                        color: #9caec0;
+                        font-size: 12px;
+                    }
+
+                    Text {
+                        text: "API Key";
+                        color: white;
+                        font-size: 15px;
+                        font-weight: 600;
+                    }
+
+                    Rectangle {
+                        height: 40px;
+                        border-radius: 9px;
+                        border-width: 1px;
+                        border-color: #5a5a5a;
+                        background: #252525;
+                        TextInput {
+                            text <=> root.api-key;
+                            color: white;
+                            font-size: 15px;
+                            vertical-alignment: center;
+                            x: 12px;
+                            width: parent.width - 24px;
+                        }
+                    }
+
+                    Text {
+                        text: "Set the API Key if you are using --api-key option for the server.";
+                        color: #9caec0;
+                        font-size: 12px;
+                    }
+
+                    Text {
+                        text: "System Message";
+                        color: white;
+                        font-size: 15px;
+                        font-weight: 600;
+                    }
+
+                    Rectangle {
+                        height: 170px;
+                        border-radius: 9px;
+                        border-width: 1px;
+                        border-color: #5a5a5a;
+                        background: #252525;
+                        TextEdit {
+                            text <=> root.system-message;
+                            font-size: 14px;
+                        }
+                    }
+
+                    Text {
+                        text: "The starting message that defines how model should behave.";
+                        color: #9caec0;
+                        font-size: 12px;
+                    }
+
+                    HorizontalLayout {
+                        Text {
+                            text: "Include system message in conversations";
+                            color: #eeeeee;
+                            font-size: 14px;
+                            vertical-alignment: center;
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            background: transparent;
+                        }
+
+                        Rectangle {
+                            width: 124px;
+                            height: 40px;
+                            border-radius: 9px;
+                            background: #e6e6e6;
+                            Text {
+                                text: "Save settings";
+                                color: #151515;
+                                font-size: 14px;
+                                font-weight: 600;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+
+                            TouchArea {
+                                clicked => { root.save-clicked(); }
+                            }
+                        }
+                    }
+                }
+                if root.section != "General": SettingsGenericSection {
+                    section: root.section;
+                }
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: transparent;
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,51 @@
+import { Composer } from "./Composer.slint";
+
+export component WelcomePage inherits Rectangle {
+    in-out property <string> message: "";
+    callback send-clicked();
+    callback attach-clicked();
+    background: #0d0d0d;
+    VerticalLayout {
+        alignment: center;
+        spacing: 0px;
+        padding-left: 24px;
+        padding-right: 24px;
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+        }
+
+        Text {
+            text: "Hello there";
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            horizontal-alignment: center;
+            width: 100%;
+        }
+
+        Text {
+            text: "Type a message or upload files to get started";
+            color: #a0a0a0;
+            font-size: 18px;
+            horizontal-alignment: center;
+            width: 100%;
+        }
+
+        Rectangle {
+            height: 26px;
+            background: transparent;
+        }
+
+        Composer {
+            message <=> root.message;
+            send-clicked => { root.send-clicked(); }
+            attach-clicked => { root.attach-clicked(); }
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+        }
+    }
+}

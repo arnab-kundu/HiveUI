@@ -2,6 +2,11 @@ import { TextEdit, ScrollView, HorizontalBox, VerticalBox } from "std-widgets.sl
 import { NavItem } from "components/navItem-widget.slint";
 import { Badge } from "components/badge.slint";
 import { ConversationRow } from "components/conversationRow-widget.slint";
+import { WelcomePage } from "components/WelcomePage.slint";
+import { ChatPage } from "components/ChatPage.slint";
+import { SettingsPage } from "components/SettingsPage.slint";
+import { McpPage } from "components/McpPage.slint";
+import { PlaceholderPage } from "components/PlaceholderPage.slint";
 
 export component AppWindow inherits Window {
     title: "HiveUI";
@@ -11,9 +16,19 @@ export component AppWindow inherits Window {
     preferred-height: 960px;
     background: #0d0d0d;
 
-    in-out property <bool> sidebar-expanded: false;
+    in-out property <bool> sidebar-expanded: true;
+    in-out property <string> page: "Welcome";
     in-out property <string> message: "";
     in-out property <string> selected-conversation: "";
+    in-out property <string> settings-section: "General";
+    in-out property <bool> show-add-server: false;
+    in-out property <string> server-name: "";
+    in-out property <string> server-url: "";
+    in-out property <bool> mcp-added: false;
+    in-out property <string> theme-choice: "System";
+    in-out property <string> api-key: "";
+    in-out property <string> system-message: "";
+    in-out property <string> last-user-message: "";
     in property <[string]> conversations: [
         "Create a html page for login",
         "Create a html page for login",
@@ -35,229 +50,102 @@ export component AppWindow inherits Window {
     callback new-chat();
     callback navigation(string);
     callback conversation-selected(string);
+    callback add-mcp-server(string, string);
+    callback save-settings(string, string, string);
 
-    HorizontalBox {
+    HorizontalLayout {
         spacing: 0px;
 
-        // Sidebar: icon rail when collapsed, full conversation list when expanded.
+        // Persistent navigation sidebar.
         Rectangle {
             width: root.sidebar-expanded ? 310px : 64px;
             background: root.sidebar-expanded ? #1c1c1c : #0d0d0d;
+            border-radius: root.sidebar-expanded ? 18px : 0px;
             clip: true;
             animate width { duration: 180ms; }
 
-            VerticalBox {
+            VerticalLayout {
                 padding-top: 10px;
                 padding-bottom: 12px;
-                padding-left: root.sidebar-expanded ? 16px : 10px;
-                padding-right: root.sidebar-expanded ? 16px : 10px;
+                padding-left: root.sidebar-expanded ? 9px : 10px;
+                padding-right: root.sidebar-expanded ? 9px : 10px;
                 spacing: 8px;
 
                 HorizontalLayout {
                     height: 44px;
                     alignment: center;
                     spacing: 8px;
-
                     Rectangle {
-                        width: 40px;
-                        height: 40px;
-                        border-radius: 20px;
-                        background: root.sidebar-expanded ? #303030 : transparent;
-                        Text {
-                            text: "ϟ";
-                            color: #ffffff;
-                            font-size: 28px;
-                            font-weight: 700;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
-                        if !root.sidebar-expanded: TouchArea {
-                            clicked => { root.sidebar-expanded = true; }
-                        }
+                        width: 40px; height: 40px; border-radius: 20px;
+                        background: #303030;
+                        Text { text: "ϟ"; color: white; font-size: 28px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+                        TouchArea { clicked => { root.sidebar-expanded = true; } }
                     }
-                    if root.sidebar-expanded: Rectangle { width: 1px; background: transparent; }
-                    if root.sidebar-expanded: TouchArea {
-                        width: 32px;
-                        height: 32px;
-                        clicked => { root.sidebar-expanded = false; }
-                        Text {
-                            text: "◧";
-                            color: #eeeeee;
-                            font-size: 19px;
-                            horizontal-alignment: center;
-                            vertical-alignment: center;
-                        }
+                    if root.sidebar-expanded: Rectangle { horizontal-stretch: 1; background: transparent; }
+                    if root.sidebar-expanded: Rectangle {
+                        width: 32px; height: 32px; border-radius: 6px;
+                        background: toggle-touch.has-hover ? #303030 : transparent;
+                        Text { text: "◧"; color: #eeeeee; font-size: 19px; horizontal-alignment: center; vertical-alignment: center; }
+                        toggle-touch := TouchArea { clicked => { root.sidebar-expanded = false; } }
                     }
                 }
 
-                NavItem {
-                    expanded: root.sidebar-expanded;
-                    glyph: "✎";
-                    label: "New chat";
-                    clicked => { root.message = ""; root.new-chat(); }
-                }
-                NavItem {
-                    expanded: root.sidebar-expanded;
-                    glyph: "⌕";
-                    label: "Search";
-                    clicked => { root.navigation("Search"); }
-                }
-                NavItem {
-                    expanded: root.sidebar-expanded;
-                    glyph: "⌁";
-                    label: "MCP Servers";
-                    clicked => { root.navigation("MCP Servers"); }
-                }
-                NavItem {
-                    expanded: root.sidebar-expanded;
-                    glyph: "⚙";
-                    label: "Settings";
-                    clicked => { root.navigation("Settings"); }
-                }
+                NavItem { expanded: root.sidebar-expanded; label: "New chat"; glyph: "✎"; active: root.page == "Welcome"; clicked => { root.page = "Welcome"; root.selected-conversation = ""; root.message = ""; root.new-chat(); } }
+                NavItem { expanded: root.sidebar-expanded; label: "Search"; glyph: "⌕"; active: root.page == "Search"; clicked => { root.page = "Search"; root.navigation("Search"); } }
+                NavItem { expanded: root.sidebar-expanded; label: "MCP Servers"; glyph: "⌁"; active: root.page == "MCP Servers"; clicked => { root.page = "MCP Servers"; root.show-add-server = false; root.navigation("MCP Servers"); } }
+                NavItem { expanded: root.sidebar-expanded; label: "Settings"; glyph: "⚙"; active: root.page == "Settings"; clicked => { root.page = "Settings"; root.navigation("Settings"); } }
 
                 if root.sidebar-expanded: Rectangle {
-                    height: 18px;
-                    background: transparent;
-                    Text {
-                        text: "Recent conversations";
-                        color: #929292;
-                        font-size: 13px;
-                        font-weight: 600;
-                        vertical-alignment: center;
-                    }
+                    height: 24px; background: transparent;
+                    Text { text: "Recent conversations"; color: #929292; font-size: 13px; font-weight: 600; vertical-alignment: center; }
                 }
-
                 if root.sidebar-expanded: ScrollView {
                     vertical-stretch: 1;
-                    content-width: self.width;
+                  //  viewport-width: self.width;
                     for conversation in root.conversations: ConversationRow {
                         title: conversation;
                         selected: root.selected-conversation == conversation;
-                        clicked => {
-                            root.selected-conversation = conversation;
-                            root.conversation-selected(conversation);
-                        }
+                        clicked => { root.selected-conversation = conversation; root.page = "Chat"; root.conversation-selected(conversation); }
                     }
                 }
                 if !root.sidebar-expanded: Rectangle { vertical-stretch: 1; background: transparent; }
             }
         }
 
-        // Main chat canvas.
+        // Main page content.
         Rectangle {
-            background: #0d0d0d;
             horizontal-stretch: 1;
+            background: #0d0d0d;
             clip: true;
 
-            VerticalLayout {
-                alignment: center;
-                spacing: 0px;
-                padding-left: 24px;
-                padding-right: 24px;
-
-                Rectangle { vertical-stretch: 1; background: transparent; }
-
-                Text {
-                    text: "Hello there";
-                    color: #ffffff;
-                    font-size: 32px;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    width: 100%;
-                }
-                Text {
-                    text: "Type a message or upload files to get started";
-                    color: #a0a0a0;
-                    font-size: 18px;
-                    horizontal-alignment: center;
-                    width: 100%;
-                }
-
-                Rectangle { height: 26px; background: transparent; }
-
-                Rectangle {
-                    width: 100%;
-                    height: 148px;
-                    border-radius: 26px;
-                    border-width: 1px;
-                    border-color: #555555;
-                    background: #202020;
-
-                    VerticalLayout {
-                        padding: 12px;
-                        spacing: 4px;
-
-                        TextEdit {
-                            text <=> root.message;
-                            vertical-stretch: 1;
-                            font-size: 16px;
-                        }
-
-                        HorizontalLayout {
-                            height: 40px;
-                            spacing: 6px;
-
-                            Rectangle {
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 18px;
-                                background: #353535;
-                                Text {
-                                    text: "+";
-                                    color: #ffffff;
-                                    font-size: 24px;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-                                TouchArea {
-                                    clicked => { root.navigation("Attach file"); }
-                                }
-                            }
-
-                            Rectangle { horizontal-stretch: 1; background: transparent; }
-
-                            Rectangle {
-                                height: 26px;
-                                border-radius: 7px;
-                                background: #303030;
-                                HorizontalLayout {
-                                    spacing: 5px;
-                                    Text { text: "⬡"; color: #eeeeee; font-size: 14px; vertical-alignment: center; }
-                                    Text { text: "qwen3"; color: #eeeeee; font-size: 14px; font-weight: 700; vertical-alignment: center; }
-                                    Badge { value: "4B"; }
-                                    Badge { value: "thinking"; }
-                                    Badge { value: "2507"; }
-                                }
-                            }
-
-                            Rectangle {
-                                width: 36px;
-                                height: 36px;
-                                border-radius: 18px;
-                                background: #858585;
-                                Text {
-                                    text: "↑";
-                                    color: #202020;
-                                    font-size: 25px;
-                                    font-weight: 600;
-                                    horizontal-alignment: center;
-                                    vertical-alignment: center;
-                                }
-                                TouchArea {
-                                    clicked => {
-                                        if root.message != "" {
-                                            root.send-message(root.message);
-                                            root.message = "";
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Rectangle { vertical-stretch: 1; background: transparent; }
+            if root.page == "Welcome": WelcomePage {
+                message <=> root.message;
+                send-clicked => { if root.message != "" { root.last-user-message = root.message; root.send-message(root.message); root.message = ""; root.page = "Chat"; } }
+                attach-clicked => { root.navigation("Attach file"); }
             }
+            if root.page == "Chat": ChatPage {
+                message <=> root.message;
+                conversation-title: root.selected-conversation;
+                last-message: root.last-user-message;
+                send-clicked => { if root.message != "" { root.last-user-message = root.message; root.send-message(root.message); root.message = ""; } }
+                attach-clicked => { root.navigation("Attach file"); }
+            }
+            if root.page == "Settings": SettingsPage {
+                section <=> root.settings-section;
+                theme-choice <=> root.theme-choice;
+                api-key <=> root.api-key;
+                system-message <=> root.system-message;
+                save-clicked => { root.save-settings(root.theme-choice, root.api-key, root.system-message); }
+            }
+            if root.page == "MCP Servers": McpPage {
+                show-add <=> root.show-add-server;
+                server-name <=> root.server-name;
+                server-url <=> root.server-url;
+                server-added <=> root.mcp-added;
+                add-clicked => { root.navigation("Add MCP Server"); }
+                save-clicked => { root.mcp-added = true; root.show-add-server = false; root.add-mcp-server(root.server-name, root.server-url); }
+            }
+            if root.page == "Search": PlaceholderPage { heading: "Search"; subtitle: "Search your conversations"; }
         }
     }
 }

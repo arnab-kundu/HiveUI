@@ -1,0 +1,218 @@
+
+export component McpPage inherits Rectangle {
+    in-out property <bool> show-add: false;
+    in-out property <string> server-name: "";
+    in-out property <string> server-url: "";
+    in-out property <bool> server-added: false;
+    callback add-clicked();
+    callback save-clicked();
+    background: #0d0d0d;
+    VerticalLayout {
+        padding-top: 30px;
+        padding-left: 34px;
+        padding-right: 34px;
+        spacing: 0px;
+        Text {
+            text: "⌁  MCP Servers";
+            color: white;
+            font-size: 25px;
+            font-weight: 700;
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+        }
+
+        if !root.show-add && !root.server-added: VerticalLayout {
+            alignment: center;
+            spacing: 18px;
+            Rectangle {
+                width: 38px;
+                height: 38px;
+                border-radius: 12px;
+                background: #242424;
+                Text {
+                    text: "+";
+                    color: white;
+                    font-size: 25px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+
+            Text {
+                text: "Add your first MCP server";
+                color: white;
+                font-size: 15px;
+                font-weight: 600;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: "Connect a remote MCP server by URL.";
+                color: #9caec0;
+                font-size: 14px;
+                horizontal-alignment: center;
+            }
+
+            Rectangle {
+                width: 156px;
+                height: 38px;
+                border-radius: 9px;
+                background: #e7e7e7;
+                Text {
+                    text: "+  Add New Server";
+                    color: #151515;
+                    font-size: 14px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    clicked => { root.show-add = true; root.add-clicked(); }
+                }
+            }
+        }
+        if root.show-add: Rectangle {
+            width: min(560px, parent.width - 40px);
+            height: 300px;
+            border-radius: 14px;
+            border-width: 1px;
+            border-color: #444444;
+            background: #1c1c1c;
+            VerticalLayout {
+                padding: 22px;
+                spacing: 14px;
+                Text {
+                    text: "Add MCP Server";
+                    color: white;
+                    font-size: 20px;
+                    font-weight: 700;
+                }
+
+                Text {
+                    text: "Server name";
+                    color: #eeeeee;
+                    font-size: 13px;
+                }
+
+                Rectangle {
+                    height: 40px;
+                    border-radius: 8px;
+                    background: #282828;
+                    border-width: 1px;
+                    border-color: #555555;
+                    TextInput {
+                        text <=> root.server-name;
+                        x: 10px;
+                        width: parent.width - 20px;
+                        color: white;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Text {
+                    text: "Server URL";
+                    color: #eeeeee;
+                    font-size: 13px;
+                }
+
+                Rectangle {
+                    height: 40px;
+                    border-radius: 8px;
+                    background: #282828;
+                    border-width: 1px;
+                    border-color: #555555;
+                    TextInput {
+                        text <=> root.server-url;
+                        x: 10px;
+                        width: parent.width - 20px;
+                        color: white;
+                        vertical-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    Rectangle {
+                        horizontal-stretch: 1;
+                        background: transparent;
+                    }
+
+                    Rectangle {
+                        width: 92px;
+                        height: 36px;
+                        border-radius: 8px;
+                        background: #333333;
+                        Text {
+                            text: "Cancel";
+                            color: white;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            clicked => { root.show-add = false; }
+                        }
+                    }
+
+                    Rectangle {
+                        width: 112px;
+                        height: 36px;
+                        border-radius: 8px;
+                        background: #e7e7e7;
+                        Text {
+                            text: "Add server";
+                            color: #151515;
+                            font-weight: 600;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+
+                        TouchArea {
+                            clicked => { if root.server-name != "" && root.server-url != "" { root.save-clicked(); } }
+                        }
+                    }
+                }
+            }
+        }
+        if root.server-added: VerticalLayout {
+            alignment: center;
+            spacing: 12px;
+            Text {
+                text: "✓";
+                color: #8bd49b;
+                font-size: 34px;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: root.server-name;
+                color: white;
+                font-size: 17px;
+                font-weight: 600;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: root.server-url;
+                color: #9caec0;
+                font-size: 13px;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: "Server added locally (mock UI). Connect an MCP client in Rust to enable it.";
+                color: #888888;
+                font-size: 12px;
+                horizontal-alignment: center;
+            }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            background: transparent;
+        }
+    }
+}

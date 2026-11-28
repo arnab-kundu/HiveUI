@@ -1,0 +1,138 @@
+import { ScrollView } from "std-widgets.slint";
+import { Composer } from "./Composer.slint";
+export component ChatPage inherits Rectangle {
+    in-out property <string> message: "";
+    in property <string> conversation-title: "";
+    in property <string> last-message: "";
+    callback send-clicked();
+    callback attach-clicked();
+    background: #0d0d0d;
+    VerticalLayout {
+        padding-top: 28px;
+        padding-bottom: 18px;
+        padding-left: 28px;
+        padding-right: 28px;
+        spacing: 0px;
+        ScrollView {
+            vertical-stretch: 1;
+            content-width: self.width;
+            VerticalLayout {
+                alignment: center;
+                spacing: 22px;
+                Text {
+                    text: root.conversation-title == "" ? "New conversation" : root.conversation-title;
+                    color: #eeeeee;
+                    font-size: 14px;
+                }
+
+                Rectangle {
+                    width: 100%;
+                    background: transparent;
+                    height: 110px;
+                    HorizontalLayout {
+                        alignment: end;
+                        Rectangle {
+                            width: 1px;
+                            horizontal-stretch: 1;
+                            background: transparent;
+                        }
+
+                        Rectangle {
+                            max-width: 620px;
+                            border-radius: 18px;
+                            background: #292929;
+                            height: 76px;
+                            Text {
+                                text: "Hi! Can you help me with this project?";
+                                color: #f2f2f2;
+                                font-size: 16px;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                   // width: min(900px, parent.width - 20px);
+                    background: transparent;
+                    height: 230px;
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 14px;
+                        Rectangle {
+                            width: 34px;
+                            height: 34px;
+                            border-radius: 17px;
+                            background: #303030;
+                            Text {
+                                text: "ϟ";
+                                color: white;
+                                font-size: 23px;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                            }
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                            background: transparent;
+                            VerticalLayout {
+                                spacing: 10px;
+                                Text {
+                                    text: "Hello! I'd be happy to help. We can work through the implementation step by step.";
+                                    color: #eeeeee;
+                                    font-size: 16px;
+                                    wrap: word-wrap;
+                                }
+
+                                Rectangle {
+                                    height: 1px;
+                                    background: #242424;
+                                }
+
+                                Text {
+                                    text: "Here is a suggested approach:";
+                                    color: #eeeeee;
+                                    font-size: 16px;
+                                }
+
+                                Text {
+                                    text: "1. Define the UI components and state.\n2. Connect the Rust callbacks.\n3. Test the layout and interactions.";
+                                    color: #d0d0d0;
+                                    font-size: 15px;
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.last-message != "": Rectangle {
+                    width: 100%;
+                    height: 74px;
+                    background: transparent;
+                    HorizontalLayout {
+                        alignment: end;
+                        Rectangle {
+                            max-width: 620px;
+                            background: #292929;
+                            border-radius: 16px;
+                            Text {
+                                text: root.last-message;
+                                color: white;
+                                font-size: 15px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Composer {
+            message <=> root.message;
+            send-clicked => { root.send-clicked(); }
+            attach-clicked => { root.attach-clicked(); }
+        }
+    }
+}

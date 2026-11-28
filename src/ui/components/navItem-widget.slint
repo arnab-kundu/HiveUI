@@ -1,12 +1,12 @@
 export component NavItem inherits Rectangle {
     in property <bool> expanded: false;
+    in property <bool> active: false;
     in property <string> glyph;
     in property <string> label;
     callback clicked();
-    height: 36px;
-    border-radius: 8px;
-    background: nav-touch.has-hover ? #303030 : transparent;
-
+    height: 39px;
+    border-radius: 9px;
+    background: (nav-touch.has-hover || root.active) ? #2b2b2b : transparent;
     HorizontalLayout {
         spacing: 10px;
         padding-left: 8px;
@@ -19,6 +19,7 @@ export component NavItem inherits Rectangle {
             horizontal-alignment: center;
             vertical-alignment: center;
         }
+
         if root.expanded: Text {
             text: root.label;
             color: #f1f1f1;
@@ -27,26 +28,8 @@ export component NavItem inherits Rectangle {
             vertical-alignment: center;
         }
     }
+
     nav-touch := TouchArea {
         clicked => { root.clicked(); }
     }
 }
-
-/*
-export component NavItem inherits Rectangle {
-    in property <bool> expanded: false;
-    in property <string> glyph;
-    in property <string> label;
-    callback clicked();
-    height: 36px;
-    border-radius: 8px;
-    //background: nav-touch.has-hover ? #303030 : transparent;
-
-    HorizontalLayout {
-        spacing: 10px;
-        padding-left: root.expanded ? 12px : 0px;
-        padding-right: root.expanded ? 12px : 0px;
-        alignment: root.expanded ? start : center;
-    }
-        // ...
-}*/

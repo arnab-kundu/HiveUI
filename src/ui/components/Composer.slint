@@ -1,0 +1,104 @@
+import { TextEdit } from "std-widgets.slint";
+import { Badge } from "./badge.slint";
+
+export component Composer inherits Rectangle {
+    in-out property <string> message: "";
+    callback send-clicked();
+    callback attach-clicked();
+    width: 100%;
+    height: 148px;
+    border-radius: 26px;
+    border-width: 1px;
+    border-color: #555555;
+    background: #202020;
+    VerticalLayout {
+        padding: 12px;
+        spacing: 4px;
+        TextEdit {
+            text <=> root.message;
+            vertical-stretch: 1;
+            font-size: 16px;
+        }
+
+        HorizontalLayout {
+            height: 40px;
+            spacing: 6px;
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 18px;
+                background: plus-touch.has-hover ? #484848 : #353535;
+                Text {
+                    text: "+";
+                    color: white;
+                    font-size: 24px;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                plus-touch := TouchArea {
+                    clicked => { root.attach-clicked(); }
+                }
+            }
+
+            Rectangle {
+                horizontal-stretch: 1;
+                background: transparent;
+            }
+
+            Rectangle {
+                height: 26px;
+                border-radius: 7px;
+                background: #303030;
+                HorizontalLayout {
+                    spacing: 5px;
+                    Text {
+                        text: "⬡";
+                        color: #eeeeee;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                    }
+
+                    Text {
+                        text: "qwen3";
+                        color: #eeeeee;
+                        font-size: 13px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+
+                    Badge {
+                        value: "4B";
+                    }
+
+                    Badge {
+                        value: "thinking";
+                    }
+
+                    Badge {
+                        value: "2507";
+                    }
+                }
+            }
+
+            Rectangle {
+                width: 36px;
+                height: 36px;
+                border-radius: 18px;
+                background: root.message == "" ? #555555 : (send-touch.has-hover ? #aaaaaa : #858585);
+                Text {
+                    text: "↑";
+                    color: #202020;
+                    font-size: 25px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                send-touch := TouchArea {
+                    clicked => { if root.message != "" { root.send-clicked(); } }
+                }
+            }
+        }
+    }
+}

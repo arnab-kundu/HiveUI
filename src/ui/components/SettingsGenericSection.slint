@@ -1,0 +1,52 @@
+
+export component SettingsGenericSection inherits Rectangle {
+    in property <string> section;
+    background: transparent;
+    VerticalLayout {
+        spacing: 14px;
+        Text {
+            text: root.section;
+            color: white;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        Rectangle {
+            height: 1px;
+            background: #292929;
+        }
+
+        Text {
+            text: root.section + " preferences";
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        Text {
+            text: "Configure " + root.section + " options for your local model runtime.";
+            color: #9caec0;
+            font-size: 13px;
+        }
+
+        Rectangle {
+            height: 40px;
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: #555555;
+            background: #252525;
+            Text {
+                text: "Default";
+                color: #eeeeee;
+                x: 12px;
+                vertical-alignment: center;
+            }
+        }
+
+        Text {
+            text: "These controls are UI placeholders and can be connected to your inference configuration.";
+            color: #888888;
+            font-size: 12px;
+        }
+    }
+}

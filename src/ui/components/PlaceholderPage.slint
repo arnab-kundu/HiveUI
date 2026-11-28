@@ -1,0 +1,23 @@
+export component PlaceholderPage inherits Rectangle {
+    in property <string> heading;
+    in property <string> subtitle;
+    background: #0d0d0d;
+    VerticalLayout {
+        alignment: center;
+        spacing: 10px;
+        Text {
+            text: root.heading;
+            color: white;
+            font-size: 26px;
+            font-weight: 700;
+            horizontal-alignment: center;
+        }
+
+        Text {
+            text: root.subtitle;
+            color: #9caec0;
+            font-size: 15px;
+            horizontal-alignment: center;
+        }
+    }
+}
