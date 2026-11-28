@@ -1,0 +1,13 @@
+[package]
+name = "hiveui"
+version = "0.1.0"
+edition = "2024"
+build = "build.rs"
+description = "A modern dark AI chat desktop UI built with Rust and Slint"
+license = "MIT"
+
+[dependencies]
+slint = "1.19"
+
+[build-dependencies]
+slint-build = "1.19"

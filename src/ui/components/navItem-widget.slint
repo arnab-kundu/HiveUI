@@ -1,0 +1,52 @@
+export component NavItem inherits Rectangle {
+    in property <bool> expanded: false;
+    in property <string> glyph;
+    in property <string> label;
+    callback clicked();
+    height: 36px;
+    border-radius: 8px;
+    background: nav-touch.has-hover ? #303030 : transparent;
+
+    HorizontalLayout {
+        spacing: 10px;
+        padding-left: 8px;
+        alignment: center;
+        Text {
+            text: root.glyph;
+            color: #eeeeee;
+            font-size: 20px;
+            width: 20px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        if root.expanded: Text {
+            text: root.label;
+            color: #f1f1f1;
+            font-size: 15px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+    nav-touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+/*
+export component NavItem inherits Rectangle {
+    in property <bool> expanded: false;
+    in property <string> glyph;
+    in property <string> label;
+    callback clicked();
+    height: 36px;
+    border-radius: 8px;
+    //background: nav-touch.has-hover ? #303030 : transparent;
+
+    HorizontalLayout {
+        spacing: 10px;
+        padding-left: root.expanded ? 12px : 0px;
+        padding-right: root.expanded ? 12px : 0px;
+        alignment: root.expanded ? start : center;
+    }
+        // ...
+}*/

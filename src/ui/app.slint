@@ -1,0 +1,263 @@
+import { TextEdit, ScrollView, HorizontalBox, VerticalBox } from "std-widgets.slint";
+import { NavItem } from "components/navItem-widget.slint";
+import { Badge } from "components/badge.slint";
+import { ConversationRow } from "components/conversationRow-widget.slint";
+
+export component AppWindow inherits Window {
+    title: "HiveUI";
+    min-width: 900px;
+    min-height: 600px;
+    preferred-width: 1024px;
+    preferred-height: 960px;
+    background: #0d0d0d;
+
+    in-out property <bool> sidebar-expanded: false;
+    in-out property <string> message: "";
+    in-out property <string> selected-conversation: "";
+    in property <[string]> conversations: [
+        "Create a html page for login",
+        "Create a html page for login",
+        "create an app",
+        "what is android ?",
+        "create a bat file which will delete all ...",
+        "create a dashboard UI in android jec...",
+        "create a dashboard UI in android jec...",
+        "create a bat file which will delete all ...",
+        "Can you generate image?",
+        "create a dashboard UI in android jec...",
+        "write a mail for leave",
+        "Good morning",
+        "Create a android project which will u...",
+        "Replay to this email:"
+    ];
+
+    callback send-message(string);
+    callback new-chat();
+    callback navigation(string);
+    callback conversation-selected(string);
+
+    HorizontalBox {
+        spacing: 0px;
+
+        // Sidebar: icon rail when collapsed, full conversation list when expanded.
+        Rectangle {
+            width: root.sidebar-expanded ? 310px : 64px;
+            background: root.sidebar-expanded ? #1c1c1c : #0d0d0d;
+            clip: true;
+            animate width { duration: 180ms; }
+
+            VerticalBox {
+                padding-top: 10px;
+                padding-bottom: 12px;
+                padding-left: root.sidebar-expanded ? 16px : 10px;
+                padding-right: root.sidebar-expanded ? 16px : 10px;
+                spacing: 8px;
+
+                HorizontalLayout {
+                    height: 44px;
+                    alignment: center;
+                    spacing: 8px;
+
+                    Rectangle {
+                        width: 40px;
+                        height: 40px;
+                        border-radius: 20px;
+                        background: root.sidebar-expanded ? #303030 : transparent;
+                        Text {
+                            text: "ϟ";
+                            color: #ffffff;
+                            font-size: 28px;
+                            font-weight: 700;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                        if !root.sidebar-expanded: TouchArea {
+                            clicked => { root.sidebar-expanded = true; }
+                        }
+                    }
+                    if root.sidebar-expanded: Rectangle { width: 1px; background: transparent; }
+                    if root.sidebar-expanded: TouchArea {
+                        width: 32px;
+                        height: 32px;
+                        clicked => { root.sidebar-expanded = false; }
+                        Text {
+                            text: "◧";
+                            color: #eeeeee;
+                            font-size: 19px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+
+                NavItem {
+                    expanded: root.sidebar-expanded;
+                    glyph: "✎";
+                    label: "New chat";
+                    clicked => { root.message = ""; root.new-chat(); }
+                }
+                NavItem {
+                    expanded: root.sidebar-expanded;
+                    glyph: "⌕";
+                    label: "Search";
+                    clicked => { root.navigation("Search"); }
+                }
+                NavItem {
+                    expanded: root.sidebar-expanded;
+                    glyph: "⌁";
+                    label: "MCP Servers";
+                    clicked => { root.navigation("MCP Servers"); }
+                }
+                NavItem {
+                    expanded: root.sidebar-expanded;
+                    glyph: "⚙";
+                    label: "Settings";
+                    clicked => { root.navigation("Settings"); }
+                }
+
+                if root.sidebar-expanded: Rectangle {
+                    height: 18px;
+                    background: transparent;
+                    Text {
+                        text: "Recent conversations";
+                        color: #929292;
+                        font-size: 13px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                    }
+                }
+
+                if root.sidebar-expanded: ScrollView {
+                    vertical-stretch: 1;
+                    content-width: self.width;
+                    for conversation in root.conversations: ConversationRow {
+                        title: conversation;
+                        selected: root.selected-conversation == conversation;
+                        clicked => {
+                            root.selected-conversation = conversation;
+                            root.conversation-selected(conversation);
+                        }
+                    }
+                }
+                if !root.sidebar-expanded: Rectangle { vertical-stretch: 1; background: transparent; }
+            }
+        }
+
+        // Main chat canvas.
+        Rectangle {
+            background: #0d0d0d;
+            horizontal-stretch: 1;
+            clip: true;
+
+            VerticalLayout {
+                alignment: center;
+                spacing: 0px;
+                padding-left: 24px;
+                padding-right: 24px;
+
+                Rectangle { vertical-stretch: 1; background: transparent; }
+
+                Text {
+                    text: "Hello there";
+                    color: #ffffff;
+                    font-size: 32px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                    width: 100%;
+                }
+                Text {
+                    text: "Type a message or upload files to get started";
+                    color: #a0a0a0;
+                    font-size: 18px;
+                    horizontal-alignment: center;
+                    width: 100%;
+                }
+
+                Rectangle { height: 26px; background: transparent; }
+
+                Rectangle {
+                    width: 100%;
+                    height: 148px;
+                    border-radius: 26px;
+                    border-width: 1px;
+                    border-color: #555555;
+                    background: #202020;
+
+                    VerticalLayout {
+                        padding: 12px;
+                        spacing: 4px;
+
+                        TextEdit {
+                            text <=> root.message;
+                            vertical-stretch: 1;
+                            font-size: 16px;
+                        }
+
+                        HorizontalLayout {
+                            height: 40px;
+                            spacing: 6px;
+
+                            Rectangle {
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 18px;
+                                background: #353535;
+                                Text {
+                                    text: "+";
+                                    color: #ffffff;
+                                    font-size: 24px;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    clicked => { root.navigation("Attach file"); }
+                                }
+                            }
+
+                            Rectangle { horizontal-stretch: 1; background: transparent; }
+
+                            Rectangle {
+                                height: 26px;
+                                border-radius: 7px;
+                                background: #303030;
+                                HorizontalLayout {
+                                    spacing: 5px;
+                                    Text { text: "⬡"; color: #eeeeee; font-size: 14px; vertical-alignment: center; }
+                                    Text { text: "qwen3"; color: #eeeeee; font-size: 14px; font-weight: 700; vertical-alignment: center; }
+                                    Badge { value: "4B"; }
+                                    Badge { value: "thinking"; }
+                                    Badge { value: "2507"; }
+                                }
+                            }
+
+                            Rectangle {
+                                width: 36px;
+                                height: 36px;
+                                border-radius: 18px;
+                                background: #858585;
+                                Text {
+                                    text: "↑";
+                                    color: #202020;
+                                    font-size: 25px;
+                                    font-weight: 600;
+                                    horizontal-alignment: center;
+                                    vertical-alignment: center;
+                                }
+                                TouchArea {
+                                    clicked => {
+                                        if root.message != "" {
+                                            root.send-message(root.message);
+                                            root.message = "";
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; background: transparent; }
+            }
+        }
+    }
+}

@@ -1,0 +1,21 @@
+export component ConversationRow inherits Rectangle {
+    in property <string> title;
+    in property <bool> selected: false;
+    callback clicked();
+    height: 43px;
+    border-radius: 7px;
+    background: row-touch.has-hover || root.selected ? #303030 : transparent;
+    Text {
+        x: 8px;
+        y: 0px;
+        width: parent.width - 16px;
+        height: parent.height;
+        text: root.title;
+        color: #eeeeee;
+        font-size: 14px;
+        font-weight: 600;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+    row-touch := TouchArea { clicked => { root.clicked(); } }
+}
