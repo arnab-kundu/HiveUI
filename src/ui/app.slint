@@ -20,6 +20,7 @@ export component AppWindow inherits Window {
     in-out property <string> page: "Welcome";
     in-out property <string> message: "";
     in-out property <string> selected-conversation: "";
+    in-out property <string> greetings-string: "Hello there";
     in-out property <string> settings-section: "General";
     in-out property <bool> show-add-server: false;
     in-out property <string> server-name: "";
@@ -120,6 +121,7 @@ export component AppWindow inherits Window {
 
             if root.page == "Welcome": WelcomePage {
                 message <=> root.message;
+                greetings-string: root.greetings-string;
                 send-clicked => { if root.message != "" { root.last-user-message = root.message; root.send-message(root.message); root.message = ""; root.page = "Chat"; } }
                 attach-clicked => { root.navigation("Attach file"); }
             }

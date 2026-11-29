@@ -8,6 +8,7 @@ license = "MIT"
 
 [dependencies]
 slint = "1.19"
+chrono = "0.4"
 
 [build-dependencies]
 slint-build = "1.19"

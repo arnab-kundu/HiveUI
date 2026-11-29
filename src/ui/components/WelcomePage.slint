@@ -2,6 +2,7 @@ import { Composer } from "./Composer.slint";
 
 export component WelcomePage inherits Rectangle {
     in-out property <string> message: "";
+    in property <string> greetings-string: "Hello there";
     callback send-clicked();
     callback attach-clicked();
     background: #0d0d0d;
@@ -16,7 +17,7 @@ export component WelcomePage inherits Rectangle {
         }
 
         Text {
-            text: "Hello there";
+            text: root.greetings-string;
             color: white;
             font-size: 32px;
             font-weight: 700;
